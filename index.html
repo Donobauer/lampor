@@ -236,6 +236,8 @@ const PAGES = [
     { name: 'Garage', zones: [
       { id: 'd535a88b-a510-463a-b1fd-314e82fe057a', name: 'LED COB Fönster', icon: 'house', wide: true, colors: ['d535a88b-a510-463a-b1fd-314e82fe057a'] },
       { id: '741c5d00-972c-4232-9546-ebb1f24ff45e', name: 'Rambelysning (sidor + över/under)', icon: 'tv', wide: true, colors: ['0f25ab18-deb7-4407-80a0-1ecedc51a86d','23c81e00-2382-4497-8b94-5ac39c78f2fd'] },
+      { id: '0f25ab18-deb7-4407-80a0-1ecedc51a86d', name: 'Rambelysning sidor', icon: 'tv', colors: ['0f25ab18-deb7-4407-80a0-1ecedc51a86d'] },
+      { id: '23c81e00-2382-4497-8b94-5ac39c78f2fd', name: 'Rambelysning över/under', icon: 'tv', colors: ['23c81e00-2382-4497-8b94-5ac39c78f2fd'] },
     ]},
   ]},
   { key: 'ute', name: 'Utomhus', sections: [
@@ -552,9 +554,15 @@ function bindZone(z, el){
   el.querySelectorAll('.c').forEach(c => c.addEventListener('click', async ev => {
     ev.stopPropagation();
     const st = s(); st.hue = Number(c.dataset.h); st.mode = 'color'; paint(z.id); vibrate(15);
+    // Står lampan i vitt läge måste den först växlas till färgläge, annars ignoreras färgen.
+    // Färgen skickas en gång till när lampan hunnit byta läge.
     const res = await Promise.allSettled(z.colors.map(async id => {
+      await setCap(id, 'light_mode', 'color').catch(()=>{});
       await setCap(id, 'light_hue', st.hue);
       await setCap(id, 'light_saturation', 1);
+      await new Promise(r => setTimeout(r, 1500));
+      await setCap(id, 'light_hue', st.hue).catch(()=>{});
+      await setCap(id, 'light_saturation', 1).catch(()=>{});
     }));
     const bad = res.filter(r => r.status === 'rejected').length;
     if (bad) status(bad + ' av ' + z.colors.length + ' lampor ville inte byta färg', true); else status('');
