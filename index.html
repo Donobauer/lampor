@@ -36,11 +36,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .brand small{display:block;font:600 8px var(--disp);letter-spacing:2.5px;color:var(--mut);margin-top:6px}
 .conn{display:none}
 .top{order:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.top h1{margin:4px 0 2px;font:600 30px/1.1 var(--disp);letter-spacing:-.3px}
+.top h1{margin:4px 0 2px;font:600 26px/1.1 var(--disp);letter-spacing:-.3px}
+#titleW{white-space:nowrap}
 .hello{font-size:12px;color:var(--mut)}
 .clock{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .clock b{font:500 26px/1 var(--disp)}
-.clock span{font:600 9px var(--disp);letter-spacing:1.5px;color:var(--mut)}
+.clock span{font:600 9px var(--disp);letter-spacing:1.5px;color:var(--mut);white-space:nowrap}
 .iconbtn{width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .tabs{order:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-block:1px solid var(--line);padding:8px 0;margin:0 -16px;padding-inline:16px}
 .tabs::-webkit-scrollbar{display:none}
@@ -50,11 +51,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .status{order:3;font-size:13px;color:var(--mut);text-align:center}
 .status:empty{display:none}
 .status.err{color:var(--danger)}
-.plancard{order:4;padding:12px}
-.stats{order:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.scenehead{order:6;margin-top:4px}
-.scenes{order:7;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.plancard{order:6;padding:12px}
+.stats{order:7;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scenehead{order:4;margin-top:4px}
+.scenes{order:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .right{order:8}
+#titleW{color:inherit}
 
 /* planlösning */
 .tagrow{display:flex;justify-content:space-between;gap:10px;font:600 9px var(--disp);letter-spacing:1.5px;color:#c2d2ae;text-transform:uppercase;margin-bottom:10px}
@@ -172,13 +174,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .clock b{font-size:32px}
   .top,.status,.cols{order:0}
   .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;flex:1;min-height:0}
-  .scenes{grid-template-columns:repeat(5,minmax(0,1fr))}
   .left{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
   .right{overflow:auto;padding-right:4px;min-height:0}
   .plancard{padding:16px}
   .room b{font-size:13px}.room span{font-size:12px}
   .stat .val{font-size:36px}
-  .scene{height:72px;font-size:12px}
+  .scene{height:64px;font-size:12px;flex-direction:row;gap:10px}
   .help{display:none}
 }
 @media (min-width:1500px) and (orientation:landscape){
@@ -217,7 +218,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <header class="top">
       <div>
         <div class="eyebrow" id="eyebrow">LAMPOR</div>
-        <h1 id="title">Hemma</h1>
+        <h1 id="title"><span id="titleName">Hemma</span><span id="titleW"></span></h1>
         <div class="hello" id="hello"></div>
       </div>
       <div class="clock"><b id="clock">–</b><span id="date"></span></div>
@@ -225,6 +226,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <div class="status" id="status"></div>
     <div class="cols">
       <div class="left">
+        <div class="eyebrow scenehead" id="sceneHead">SCENER</div>
+        <div class="scenes" id="scenes"></div>
         <section class="card plancard" id="planCard">
           <div class="tagrow"><span id="planTag">PLANLÖSNING</span><span id="planLit"></span></div>
           <div class="plan" id="plan"></div>
@@ -232,8 +235,6 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
           <div class="planfoot">Tryck på ett rum för att tända eller släcka.</div>
         </section>
         <div class="stats" id="stats"></div>
-        <div class="eyebrow scenehead" id="sceneHead">SCENER</div>
-        <div class="scenes" id="scenes"></div>
       </div>
       <div class="right">
         <div id="floors"></div>
@@ -268,6 +269,7 @@ const ICONS = {
   power: '<path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/>',
   sun:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   bolt:  '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  clean: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
 };
 
 // ---- Konfiguration: zoner (grupp-enheter i Homey) ----
@@ -358,7 +360,19 @@ const SCENES = [
   { label: 'Tänd nere', icon: 'sun', flow: 'b3983278-1f69-42f1-96a4-ce9a1a185cb5' },
   { label: 'Kväll', icon: 'moon', flow: '5c685373-58ce-4532-94ed-11891f5737e1' },
   { label: 'TV', icon: 'tv', flow: '89d79a92-b486-4a46-bfa9-d901c49ef3fd' },
+  // Städ: alla lampor på vald våning 100 %, kallare vitt (ca 5200 K) som visar damm och smuts
+  { label: 'Städ', icon: 'clean', clean: true },
+  // Mat: köksbänk 80 % och köksön 50 %, neutralvitt (ca 4200 K) som återger maten naturligt
+  { label: 'Mat', icon: 'kitchen', set: [['2dd5c7b9-61e1-4349-bb83-7444ade7f5be', 0.8], ['a43e3e8b-181a-4316-ab9d-08a1c4b7a8cb', 0.5]], temp: 0.6 },
 ];
+const CLEAN_TEMP = 0.35;
+// Homey-zoner per sida (med underzoner) – används för att summera lampornas effekt
+const PAGE_ZONES = {
+  botten: ['f7874c92-5365-41c0-b9ed-67f7d265c4d0','73fa65f7-a19a-492a-979f-d31396d6d251','9de1ed8e-c148-4181-a5c1-0c5b6035592d','d030d7a0-a320-4fe1-bb1e-4020940525ea','e7904e06-522c-4bf8-b058-4458a877b978','e8882b18-1699-42c7-8f42-e3c1ff0b9434','ee9c87be-374b-4c89-a5e6-6320bc306222','3767a9fd-3dea-433c-adcb-2b1c918f66b5','377141fd-746e-4b3d-a373-6f30235e733c','45939c0e-6197-4508-a013-919443a44bc2','775e1ab2-dcc8-4b53-a797-9d35e1538532','ad0f5d4d-88c0-4794-b9d7-3bcb76b7eb05','b39a6914-146f-479b-8eaf-8c7f3750aaf4','c0bca976-31cd-493a-a9d9-18ccf96e9808','dc111444-7662-4a2c-9290-030d835a9e70'],
+  over: ['1ecb1114-5a1b-4ef6-95d2-25fd9db9787e','316488d8-81a1-4456-90d4-ab3e4c31d7ca','5e50f9ce-5ab9-4ace-be9e-32aef63b146e','90c5d334-1baf-474e-8224-502fb1ba2776'],
+  garage: ['8f4d6e1e-7486-4c24-b665-07f5a0dab089'],
+  ute: ['06848a16-fc04-4487-a3b0-cd22a6d0b1b9'],
+};
 // "Släck zon" släcker bara våningen som visas (garage, utomhus och strömbrytare har inga släckknappar)
 const ZONE_OFF = { botten: '948c9f74-cc7f-4db5-bdfe-8777e40eb116', over: '4dcbaa53-a4e0-48f7-afd6-9904c01852dd' };
 
@@ -478,17 +492,17 @@ function renderTabs(){
 }
 function showPage(key){
   currentPage = key; store.set('page', key);
-  renderTabs(); render(); refresh();
+  renderTabs(); render(); refresh(); refreshPower(true);
   window.scrollTo(0, 0); const r = $('.right'); if (r) r.scrollTop = 0;
 }
 function render(){
   const floors = $('#floors'); floors.innerHTML = '';
   for (const k of Object.keys(state)) delete state[k];
   const page = curPage();
-  $('#title').textContent = page.name;
+  $('#titleName').textContent = page.name; $('#titleW').textContent = '';
   $('#eyebrow').textContent = 'Lampor / ' + page.name;
   $('.help').textContent = page.sw ? HELP_SW : HELP_LAMP;
-  const hasScenes = !!ZONE_OFF[page.key];
+  const hasScenes = !page.sw;
   $('#scenes').classList.toggle('hidden', !hasScenes);
   $('#sceneHead').classList.toggle('hidden', !hasScenes);
   renderScenes();
@@ -564,6 +578,7 @@ function summary(){
 function renderScenes(){
   const sc = $('#scenes'); sc.innerHTML = '';
   for (const s of SCENES){
+    if (s.zone && !ZONE_OFF[currentPage]) continue;
     const b = document.createElement('button');
     b.className = 'scene' + (s.primary ? ' off' : '');
     b.innerHTML = `${I(ICONS[s.icon], 20)}<span></span>`;
@@ -726,16 +741,62 @@ function bindZone(z, el){
 }
 function vibrate(ms){ try { navigator.vibrate && navigator.vibrate(ms) } catch(e){} }
 
+// tänd en zon till given styrka och färgtemperatur (färglampor växlas först till vitt läge)
+async function lightTo(z, dim, temp){
+  await setCap(z.id, 'onoff', true);
+  await setCap(z.id, 'dim', dim);
+  await Promise.allSettled((z.colors || [z.id]).map(async id => {
+    await setCap(id, 'light_mode', 'temperature').catch(()=>{});
+    await setCap(id, 'light_temperature', temp);
+    await new Promise(r => setTimeout(r, 1200));
+    await setCap(id, 'light_temperature', temp).catch(()=>{});
+  }));
+  const st = state[z.id]; if (st){ st.on = true; st.dim = dim; st.temp = temp; st.mode = 'temperature'; paint(z.id); }
+}
 async function runScene(s, btn){
   btn.disabled = true; vibrate(20);
   try {
-    const flow = s.zone ? ZONE_OFF[currentPage] : s.flow;
-    if (!flow) return;
-    await api('POST', `/manager/flow/flow/${flow}/trigger`);
+    if (s.clean || s.set){
+      const zones = s.clean
+        ? Object.values(state).filter(st => !st.z.sw).map(st => st.z)
+        : s.set.map(([id, dim]) => { const z = PAGES.flatMap(p => p.sections.flatMap(f => f.zones)).find(z => z.id === id); return z && { z, dim }; }).filter(Boolean);
+      const jobs = s.clean ? zones.map(z => lightTo(z, 1, CLEAN_TEMP)) : zones.map(x => lightTo(x.z, x.dim, s.temp));
+      const res = await Promise.allSettled(jobs);
+      const bad = res.filter(r => r.status === 'rejected').length;
+      if (bad) throw new Error(bad + ' av ' + res.length + ' zoner svarade inte');
+    } else {
+      const flow = s.zone ? ZONE_OFF[currentPage] : s.flow;
+      if (!flow) return;
+      await api('POST', `/manager/flow/flow/${flow}/trigger`);
+    }
     btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1200);
     status(''); setTimeout(refresh, 1500);
   } catch(err){ status('Scen ' + s.label + ': ' + err.message, true); }
   finally { btn.disabled = false; }
+}
+
+// ---- Lampornas effekt per våning (Homeys uppskattning per lampa) ----
+let powerAt = 0;
+async function refreshPower(force){
+  const zs = PAGE_ZONES[currentPage];
+  const el = $('#titleW');
+  if (!zs){ el.textContent = ''; return; }
+  if (!force && Date.now() - powerAt < 25000) return;
+  if (document.hidden || (!cfg.key && !DEMO)) return;
+  powerAt = Date.now();
+  try {
+    let w = 0, n = 0;
+    if (DEMO){ w = Object.values(state).filter(s => s.on).reduce((a, s) => a + s.dim * 9, 0); n = 1; }
+    else {
+      const devs = Object.values(await api('GET', '/manager/devices/device'));
+      for (const d of devs){
+        if (d.class !== 'light' || !zs.includes(d.zone) || String(d.driverId || '').includes('devicegroups')) continue;
+        const v = d.energyObj && d.energyObj.W;
+        if (typeof v === 'number'){ w += v; n++; }
+      }
+    }
+    el.textContent = n ? ' / ' + Math.round(w) + ' W' : '';
+  } catch(e){ el.textContent = ''; }
 }
 
 // ---- Läs av status ----
@@ -800,8 +861,9 @@ greet(); setInterval(greet, 30000);
 renderTabs(); render();
 if (cfg.key || DEMO) showApp(); else showSetup(true);
 if (DEMO) status('');
-setInterval(refresh, 5000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+setInterval(() => { refresh(); refreshPower(); }, 5000);
+setTimeout(() => refreshPower(true), 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ refresh(); refreshPower(true); } });
 if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
