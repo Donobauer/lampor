@@ -3,154 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#120D09">
+<meta name="theme-color" content="#0b100b">
 <title>Lampor</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Michroma&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* ===== Hemmet – gemensam stil (samma som energiappen) ===== */
 :root{
-  --bg:#110C08; --card:rgba(255,214,170,.035); --card2:rgba(255,214,170,.07); --edge:rgba(255,190,130,.13); --edge2:rgba(255,190,130,.28);
-  --txt:#F4ECE2; --mut:#A08F7E; --dim:#6A5D51;
-  --amber:#FFB56B; --copper:#E07A2E; --green:#8FD8A0; --danger:#FF7A6B;
-  --r:24px; --glow:.5;
+  --bg:#0b100b; --side:#0d140d; --panel:#131b13; --panel2:#182218; --line:#2c3a29; --line2:#3f5038;
+  --txt:#e5e8d9; --mut:#9fac93; --sage:#aebf91; --gold:#d3b877; --orange:#d79971; --blue:#8aaeb0; --danger:#e39b7f;
+  --disp:Saira,system-ui,sans-serif; --brand:Michroma,Saira,sans-serif;
+  --r:7px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Outfit,system-ui,-apple-system,Roboto,sans-serif;font-weight:300}
-body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 28px);user-select:none;-webkit-user-select:none;overscroll-behavior:none;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:opacity .8s;
-  background:
-    radial-gradient(90% 55% at 50% -8%, rgba(224,122,46,calc(.18 + .40*var(--glow))), transparent 70%),
-    radial-gradient(70% 40% at 100% 100%, rgba(224,122,46,.10), transparent 70%),
-    var(--bg)}
-button{font-family:inherit;font-weight:inherit}
-#heroBg{position:absolute;left:0;right:0;top:0;height:min(92vw,520px);background:center top/cover no-repeat;z-index:0;pointer-events:none;opacity:.9;-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent 100%);mask-image:linear-gradient(to bottom,#000 40%,transparent 100%);transition:opacity .3s}
-#heroBg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(17,12,8,.45),rgba(17,12,8,.15) 35%,rgba(17,12,8,.25))}
-#app,#setup{position:relative;z-index:1}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Roboto,sans-serif;font-size:14px}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .hidden{display:none!important}
+.eyebrow{font:600 10px/1.4 var(--disp);letter-spacing:2px;text-transform:uppercase;color:var(--orange)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.tick{display:inline-block;width:3px;height:13px;border-radius:1px;background:var(--orange);flex-shrink:0}
 
-/* topprad */
-.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px}
-.top h1{margin:0;text-align:center;font-size:18px;font-weight:400;letter-spacing:.2px}
-.top .hello{text-align:center;font-size:11px;color:var(--mut);margin-top:2px;letter-spacing:.3px}
-.ring-btn{width:44px;height:44px;border-radius:50%;border:1px dashed rgba(255,190,130,.32);background:rgba(0,0,0,.25);color:var(--txt);display:flex;align-items:center;justify-content:center}
-
-/* hero-mätare */
-.hero{display:flex;justify-content:center;gap:34px;margin:22px 0 18px}
-.gauge{width:112px;text-align:center;position:relative}
-.gauge svg{width:112px;height:112px;display:block}
-.gauge .in{position:absolute;inset:0 0 auto 0;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.gauge .in svg{width:18px;height:18px;color:var(--amber)}
-.gauge .val{font-size:22px;font-weight:300;letter-spacing:-.3px;line-height:1}
-.gauge .val small{font-size:11px;color:var(--mut);margin-left:2px}
-.gauge .lbl{font-size:10.5px;color:var(--mut);margin-top:4px;letter-spacing:.2px}
-
-/* flikar */
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+/* ---- telefon: allt i en kolumn ---- */
+#app{display:flex;flex-direction:column;gap:14px}
+.side,.content,.cols,.left{display:contents}
+.brandrow{order:0;display:flex;align-items:center;justify-content:space-between}
+.brand{font:400 16px var(--brand);letter-spacing:5px}
+.brand small{display:block;font:600 8px var(--disp);letter-spacing:2.5px;color:var(--mut);margin-top:6px}
+.conn{display:none}
+.top{order:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:4px 0 2px;font:600 30px/1.1 var(--disp);letter-spacing:-.3px}
+.hello{font-size:12px;color:var(--mut)}
+.clock{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.clock b{font:500 26px/1 var(--disp)}
+.clock span{font:600 9px var(--disp);letter-spacing:1.5px;color:var(--mut)}
+.iconbtn{width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.tabs{order:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-block:1px solid var(--line);padding:8px 0;margin:0 -16px;padding-inline:16px}
 .tabs::-webkit-scrollbar{display:none}
-.tab{height:38px;padding:0 6px;border-radius:999px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap}
-.tab.active{color:var(--amber);border-color:rgba(255,181,107,.55);background:rgba(255,181,107,.10);box-shadow:0 0 18px rgba(224,122,46,.25)}
-
-.status{font-size:13px;color:var(--mut);margin:0 0 12px;text-align:center}
+.tab{flex-shrink:0;height:44px;padding:0 14px;border-radius:4px;border:1px solid transparent;background:transparent;color:var(--mut);font:600 12px var(--disp);letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.tab em{font-style:normal;color:var(--orange);opacity:.8}
+.tab.active{background:#1e2a1b;border-color:#4b5e3e;color:#d8e4c7}
+.status{order:3;font-size:13px;color:var(--mut);text-align:center}
 .status:empty{display:none}
 .status.err{color:var(--danger)}
+.plancard{order:4;padding:12px}
+.stats{order:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scenehead{order:6;margin-top:4px}
+.scenes{order:7;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.right{order:8}
+
+/* planlösning */
+.tagrow{display:flex;justify-content:space-between;gap:10px;font:600 9px var(--disp);letter-spacing:1.5px;color:#c2d2ae;text-transform:uppercase;margin-bottom:10px}
+.plan{position:relative;width:100%;border-radius:4px;background-color:#0d140d;
+  background-image:repeating-linear-gradient(0deg,rgba(96,118,83,.13) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,rgba(96,118,83,.13) 0 1px,transparent 1px 16px)}
+.room{position:absolute;border-radius:4px;border:1px solid var(--line);background:#111911;color:var(--mut);padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transition:background .3s,border-color .3s}
+.room b{font:600 11px/1.15 var(--disp);letter-spacing:.3px;hyphens:auto;overflow-wrap:anywhere}
+.room span{font:600 10px var(--disp);letter-spacing:.5px}
+.room.on{border-color:var(--gold);color:#f4efdf;background:rgba(211,184,119,var(--a,.3))}
+.room.on span{color:#f1e6c4}
+.room.col.on{border-color:var(--blue);background:rgba(138,174,176,var(--a,.3))}
+.room:active{transform:scale(.97)}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:0}
+.planfoot{font-size:10px;color:var(--mut);margin-top:6px;opacity:.8}
+
+/* nyckeltal med stapel (som Peters batteristapel) */
+.stat{padding:14px;border-top:2px solid var(--gold)}
+.stat + .stat{border-top-color:var(--orange)}
+.stat .lab{font:600 9px var(--disp);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.stat .val{font:600 30px/1.1 var(--disp);margin:10px 0 10px}
+.stat .val small{font-size:12px;color:var(--mut);margin-left:4px;font-weight:500}
+.bar{height:8px;border-radius:2px;background:#0d140d;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9845c,#f3d9a4);box-shadow:0 0 10px rgba(215,153,113,.55);transition:width .25s}
 
 /* scener */
-.scenes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:8px}
-.scene{border:none;background:none;color:var(--mut);padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:400;letter-spacing:.1px;line-height:1.25;text-align:center}
-.scene .ic{width:52px;height:52px;flex-shrink:0;border-radius:50%;background:var(--card);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;color:var(--amber);transition:transform .1s, background .25s, box-shadow .25s}
-.scene:active .ic{transform:scale(.92)}
-.scene.off .ic{color:var(--danger)}
-.scene.done .ic{background:rgba(255,181,107,.18);box-shadow:0 0 24px rgba(224,122,46,.5)}
+.scene{height:70px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:600 10.5px var(--disp);letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px;line-height:1.15;text-align:center;transition:background .25s,border-color .25s}
+.scene svg{color:var(--gold)}
+.scene.off svg{color:var(--danger)}
+.scene:active{transform:scale(.96)}
+.scene.done{background:#30291c;border-color:var(--orange)}
 
-/* sektioner */
-.floor{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 12px}
-.floor h2{margin:0;font-size:15px;font-weight:400;letter-spacing:.2px}
-.floor span{font-size:11px;color:var(--dim)}
+/* sektioner och kort */
+.floor{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
+.floor h2{margin:0;font:600 18px var(--disp)}
+.floor span{font:600 9px var(--disp);letter-spacing:1.5px;color:var(--mut);text-transform:uppercase}
+.right > #floors > .floor:first-child{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#floors{margin-right:30px}
-#floors::after{content:"";position:fixed;top:0;bottom:0;right:7px;width:2px;border-radius:1px;background:linear-gradient(transparent,rgba(255,190,130,.12) 30%,rgba(255,190,130,.12) 70%,transparent);pointer-events:none}
-.empty{padding:34px 20px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6;border-radius:var(--r);background:var(--card);border:1px solid var(--edge)}
+.empty{padding:30px 20px;text-align:center;color:var(--mut);line-height:1.6}
 
-/* kort */
-.zone{position:relative;overflow:hidden;border-radius:var(--r);background:var(--card);border:1px solid var(--edge);padding:14px 14px 16px;touch-action:pan-y;transition:transform .12s ease, border-color .35s;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.zone::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .4s;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%, rgba(224,122,46,.28), transparent 70%)}
+.zone{position:relative;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:12px 12px 14px;touch-action:pan-y;transition:transform .12s,border-color .3s,background .3s}
 .zone.wide{grid-column:span 2}
-.zone.on{border-color:var(--edge2)}
-.zone.on::before{opacity:var(--zg,1)}
-.zone.pressed{transform:scale(.965)}
-.zone > *{position:relative}
+.zone.on{border-color:var(--line2);background:var(--panel2)}
+.zone.pressed{transform:scale(.97)}
+.zone.flash{border-color:var(--gold)}
 .head{display:flex;align-items:center;gap:8px}
-.ico{width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--mut);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
-.ico svg{width:15px;height:15px}
-.zone.on .ico{background:var(--amber);color:#2A1606;box-shadow:0 0 16px rgba(255,181,107,.55)}
-.name{font-size:13.5px;font-weight:400;line-height:1.2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dial{position:relative;width:104px;height:104px;margin:10px auto 2px}
-.dial svg{width:104px;height:104px;display:block}
-.dial .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pct{font-size:28px;font-weight:200;letter-spacing:-.5px;line-height:1;color:var(--dim)}
-.pct small{font-size:12px;font-weight:300;margin-left:1px}
+.name{flex:1;min-width:0;font:600 11px var(--disp);letter-spacing:1.3px;text-transform:uppercase;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zone.on .name{color:var(--txt)}
+.zone.on .tick{background:var(--gold)}
+.ico{color:var(--mut);display:flex}
+.ico svg{width:17px;height:17px}
+.zone.on .ico{color:var(--gold)}
+.read{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 10px}
+.pct{font:600 32px/1 var(--disp);color:var(--mut)}
+.pct small{font-size:13px;margin-left:3px;font-weight:500}
 .zone.on .pct{color:var(--txt)}
-.sub{font-size:10.5px;color:var(--mut);margin-top:5px;letter-spacing:.2px}
-.zone.on .sub{color:var(--amber)}
-.arc{transition:stroke-dasharray .25s}
+.sub{font:600 9px var(--disp);letter-spacing:1.3px;text-transform:uppercase;color:var(--mut);text-align:right}
+.zone.on .sub{color:var(--orange)}
+.zone.wide .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end}
 
-.zone.wide .body{display:flex;align-items:center;gap:16px}
-.zone.wide .dial{margin:6px 0 0}
-.zone.wide .side{flex:1;min-width:0}
-
-/* färgtemperatur – skala med streck */
-.tscale{display:none;margin-top:10px;padding-top:4px}
+/* färgtemperatur */
+.tscale{display:none;margin-top:12px}
 .zone.on .tscale{display:block}
-.tlab{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-bottom:6px;letter-spacing:.2px}
-.ttrack{position:relative;height:26px;border-radius:13px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255,230,200,.30) 0 1px, transparent 1px 6px) center/calc(100% - 20px) 9px no-repeat,
-    linear-gradient(90deg, rgba(190,215,255,.16), rgba(255,240,215,.10), rgba(255,170,90,.22))}
-.knob{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(40,26,16,.85);border:1px solid rgba(255,220,180,.6);box-shadow:0 0 14px rgba(255,181,107,.45);display:flex;align-items:center;justify-content:center;gap:2px;transition:left .2s}
-.knob i{width:2.5px;height:2.5px;border-radius:50%;background:#F4ECE2}
-.colors{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:12px}
+.zone.wide .tscale{margin-top:0}
+.tlab{display:flex;justify-content:space-between;font:600 9px var(--disp);letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.ttrack{position:relative;height:30px;border-radius:4px;border:1px solid var(--line);
+  background:repeating-linear-gradient(90deg,rgba(229,232,217,.18) 0 1px,transparent 1px 7px) center/calc(100% - 22px) 10px no-repeat,linear-gradient(90deg,rgba(170,200,210,.16),rgba(229,232,217,.06),rgba(215,153,113,.24))}
+.knob{position:absolute;top:50%;width:14px;height:24px;margin:-12px 0 0 -7px;border-radius:2px;background:#f3d9a4;box-shadow:0 0 10px rgba(215,153,113,.6);transition:left .2s}
+.knob i{display:none}
+.colors{display:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:10px}
 .zone.on .colors{display:grid}
-.c{width:100%;max-width:24px;aspect-ratio:1;justify-self:center;border-radius:50%;border:2px solid transparent;outline:1px solid transparent;outline-offset:2px;box-shadow:0 0 10px currentColor}
-.c.sel{outline-color:var(--amber)}
+.c{width:100%;max-width:26px;aspect-ratio:1;justify-self:center;border-radius:3px;outline:1px solid transparent;outline-offset:2px}
+.c.sel{outline-color:var(--txt)}
 
 /* strömbrytare */
-.zone.sw{padding:14px}
-.zone.sw::before{background:radial-gradient(120% 80% at 50% 0%, rgba(143,216,160,.18), transparent 70%)}
-.zone.sw.on{border-color:rgba(143,216,160,.30)}
-.zone.sw.on .ico{background:var(--green);color:#082010;box-shadow:0 0 16px rgba(143,216,160,.5)}
-.swrow{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:6px}
-.swstate{font-size:11px;color:var(--mut);line-height:1.3;min-width:0}
-.zone.sw.on .swstate{color:var(--txt)}
-.pill{height:30px;min-width:62px;border-radius:15px;border:1px solid var(--edge);background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 4px;font-size:10.5px;color:var(--mut);transition:all .25s}
-.pill b{width:22px;height:22px;border-radius:50%;background:#4A3E34;display:flex;align-items:center;justify-content:center;transition:all .25s}
-.pill b svg{width:12px;height:12px;color:#CFC3B6}
-.zone.sw.on .pill{flex-direction:row-reverse;border-color:rgba(143,216,160,.4);color:var(--green)}
-.zone.sw.on .pill b{background:var(--green)}
-.zone.sw.on .pill b svg{color:#082010}
+.swrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:6px}
+.swstate{font:600 10px var(--disp);letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.zone.sw.on{border-color:#4b5e3e}
+.zone.sw.on .tick{background:var(--sage)}
+.zone.sw.on .ico{color:var(--sage)}
+.pill{height:28px;min-width:64px;border-radius:4px;border:1px solid var(--line);background:#0d140d;display:flex;align-items:center;gap:6px;padding:0 3px;font:600 10px var(--disp);letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.pill b{width:22px;height:20px;border-radius:2px;background:#263322;display:flex;align-items:center;justify-content:center}
+.pill b svg{width:12px;height:12px}
+.zone.sw.on .pill{flex-direction:row-reverse;border-color:#4b5e3e;color:var(--sage)}
+.zone.sw.on .pill b{background:var(--sage);color:#0b100b}
 .pill span{padding:0 4px}
 .zone.offline{opacity:.4}
-
-.help{margin-top:26px;font-size:11.5px;color:var(--dim);line-height:1.6;text-align:center}
+.help{margin-top:22px;font-size:11px;color:var(--mut);line-height:1.6;text-align:center;opacity:.85}
 
 /* inställningar */
-.setup{max-width:440px;margin:30px auto;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:22px}
-.setup h2{margin:0 0 6px;font-size:22px;font-weight:400}
+.setup{max-width:440px;margin:30px auto;padding:22px}
+.setup h2{margin:6px 0 8px;font:600 24px var(--disp)}
 .setup p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 14px}
-.setup label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
-.setup input{width:100%;height:48px;border-radius:14px;border:1px solid var(--edge);background:rgba(0,0,0,.35);color:var(--txt);padding:0 14px;font-size:15px;font-family:inherit;user-select:text;-webkit-user-select:text}
-.btn{width:100%;height:50px;border-radius:999px;border:1px solid var(--edge2);background:rgba(255,181,107,.12);color:var(--amber);font-weight:500;font-size:16px;margin-top:18px}
-.btn.ghost{background:transparent;color:var(--mut);border-color:var(--edge);margin-top:10px}
+.setup label{display:block;font:600 10px var(--disp);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.setup input{width:100%;height:48px;border-radius:4px;border:1px solid var(--line);background:#0d140d;color:var(--txt);padding:0 14px;font-size:15px;font-family:inherit;user-select:text;-webkit-user-select:text}
+.btn{width:100%;height:50px;border-radius:4px;border:1px solid var(--orange);background:#30291c;color:#f0d9c4;font:600 13px var(--disp);letter-spacing:1.5px;text-transform:uppercase;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--mut);border-color:var(--line);margin-top:10px}
+
+/* ---- surfplatta / stor skärm liggande ---- */
+@media (min-width:900px) and (orientation:landscape){
+  body{padding:0;height:100vh;overflow:hidden}
+  #app{display:grid;grid-template-columns:210px minmax(0,1fr);height:100vh;gap:0}
+  .side{display:flex;flex-direction:column;background:var(--side);border-right:1px solid var(--line);padding:28px 18px 22px}
+  .brandrow{display:contents}
+  .brandrow .iconbtn{order:10;margin-top:14px}
+  .brand{font-size:20px;letter-spacing:6px}
+  .tabs{flex-direction:column;border:0;margin:34px 0 0;padding:0;overflow:visible;gap:6px}
+  .tab{height:48px;width:100%;justify-content:flex-start;padding:0 12px}
+  .conn{order:9;display:flex;margin-top:auto;gap:10px;align-items:flex-start;font:600 10px/1.8 var(--disp);letter-spacing:1px;color:var(--sage)}
+  .conn i{width:6px;height:6px;border-radius:3px;background:var(--sage);margin-top:6px;flex-shrink:0}
+  .conn.err{color:var(--danger)}.conn.err i{background:var(--danger)}
+  .conn small{display:block;color:var(--mut);font-size:9px;letter-spacing:.5px}
+  .content{display:flex;flex-direction:column;min-width:0;padding:24px 28px 18px;gap:16px;height:100vh}
+  .top h1{font-size:34px}
+  .clock b{font-size:32px}
+  .top,.status,.cols{order:0}
+  .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;flex:1;min-height:0}
+  .scenes{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .left{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+  .right{overflow:auto;padding-right:4px;min-height:0}
+  .plancard{padding:16px}
+  .room b{font-size:13px}.room span{font-size:12px}
+  .stat .val{font-size:36px}
+  .scene{height:72px;font-size:12px}
+  .help{display:none}
+}
+@media (min-width:1500px) and (orientation:landscape){
+  .cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .right .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<div id="heroBg"></div>
 
-<section id="setup" class="setup hidden">
+<section id="setup" class="setup card hidden">
+  <div class="eyebrow">HEMMET / LAMPOR</div>
   <h2>Koppla till Homey</h2>
-  <p>Klistra in API-nyckeln du skapade i Homey (Inställningar → API-nycklar). Den sparas bara i den här telefonen.</p>
+  <p>Klistra in API-nyckeln du skapade i Homey (Inställningar → API-nycklar). Den sparas bara i den här enheten.</p>
   <label for="homeyId">Homey-ID</label>
   <input id="homeyId" autocomplete="off" spellcheck="false" value="69adf39d04f654178861fde7">
   <label for="apiKey">API-nyckel</label>
@@ -161,22 +203,48 @@ button{font-family:inherit;font-weight:inherit}
 </section>
 
 <main id="app" class="hidden">
-  <div class="top">
-    <span></span>
-    <div><h1 id="title">Hemma</h1><div class="hello" id="hello"></div></div>
-    <button class="ring-btn" id="settingsBtn" aria-label="Inställningar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
-    </button>
+  <aside class="side">
+    <div class="brandrow">
+      <div class="brand">HEMMET<small>LAMPOR / 01</small></div>
+      <button class="iconbtn" id="settingsBtn" aria-label="Inställningar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      </button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Våningar"></nav>
+    <div class="conn" id="conn"><i></i><span>HOMEY PRO<small id="connTxt">Ansluter…</small></span></div>
+  </aside>
+  <div class="content">
+    <header class="top">
+      <div>
+        <div class="eyebrow" id="eyebrow">LAMPOR</div>
+        <h1 id="title">Hemma</h1>
+        <div class="hello" id="hello"></div>
+      </div>
+      <div class="clock"><b id="clock">–</b><span id="date"></span></div>
+    </header>
+    <div class="status" id="status"></div>
+    <div class="cols">
+      <div class="left">
+        <section class="card plancard" id="planCard">
+          <div class="tagrow"><span id="planTag">PLANLÖSNING</span><span id="planLit"></span></div>
+          <div class="plan" id="plan"></div>
+          <div class="legend"><span><i style="background:var(--gold)"></i>Tänt</span><span><i style="background:var(--blue)"></i>Färgljus</span><span><i style="border:1px solid var(--line2)"></i>Släckt</span></div>
+          <div class="planfoot">Tryck på ett rum för att tända eller släcka.</div>
+        </section>
+        <div class="stats" id="stats"></div>
+        <div class="eyebrow scenehead" id="sceneHead">SCENER</div>
+        <div class="scenes" id="scenes"></div>
+      </div>
+      <div class="right">
+        <div id="floors"></div>
+        <div class="help"></div>
+      </div>
+    </div>
   </div>
-  <div class="hero" id="hero"></div>
-  <nav class="tabs" id="tabs"></nav>
-  <div class="status" id="status"></div>
-  <div class="scenes" id="scenes"></div>
-  <div id="floors"></div>
-  <div class="help"></div>
 </main>
 
 <script>
+
 // ---- Ikoner ----
 const I = (d, w=20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICONS = {
@@ -336,71 +404,95 @@ async function api(method, path, body){
 }
 const setCap = (id, cap, value) => api('PUT', `/manager/devices/device/${id}/capability/${cap}`, { value });
 
-// ---- Mätare (270°-båge) ----
-function gaugeSvg(size, opts={}){
-  const ticks = opts.ticks ? `<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,220,180,.22)" stroke-width="2.2" pathLength="300" stroke-dasharray=".6 4.4" transform="rotate(135 50 50)" style="stroke-dasharray:.6 4.4;"/>` : '';
-  return `<svg viewBox="0 0 100 100">${ticks}
-    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,220,180,.10)" stroke-width="${opts.w||2.2}" pathLength="100" stroke-dasharray="75 100" stroke-linecap="round" transform="rotate(135 50 50)"/>
-    <circle class="arc" cx="50" cy="50" r="40" fill="none" stroke="url(#ag)" stroke-width="${(opts.w||2.2)+.8}" pathLength="100" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(135 50 50)"/>
-    <circle class="tip" cx="50" cy="10" r="2.6" fill="#FFE2BF" style="filter:drop-shadow(0 0 3px #FFB56B);opacity:0" transform="rotate(-135 50 50)"/>
-  </svg>`;
-}
-function setGauge(root, v){
-  v = Math.max(0, Math.min(1, v || 0));
-  root.querySelector('.arc').setAttribute('stroke-dasharray', `${(75*v).toFixed(2)} 100`);
-  const tip = root.querySelector('.tip');
-  tip.setAttribute('transform', `rotate(${-135 + 270*v} 50 50)`);
-  tip.style.opacity = v > 0.005 ? 1 : 0;
-}
+// ---- Planlösning (schematisk tills den riktiga ritningen finns) ----
+// [zon-id, x, y, bredd, höjd] i enheter där planen är 100 bred och h hög.
+const PLAN = {
+  botten: { h: 60, rooms: [
+    ['a0686c67-4a06-4723-82cc-dbb49a73f01b', 0, 0, 40, 30],   // Kök
+    ['e8b967eb-ced9-4ab0-bf51-b4fd94446935', 41, 0, 22, 30],  // Middagsbord
+    ['9d9dd3c5-d4b1-43d0-a636-49b1a50a0c5c', 64, 0, 36, 30],  // Ginhörnan
+    ['7c602ef4-7ea0-4d0e-bde2-7e18dabb4389', 0, 31, 22, 29],  // Entré
+    ['01f58209-c810-4bb4-979d-8699f250ef4f', 23, 31, 17, 29], // Gästrum bv
+    ['82351d3e-ff80-4ac3-bf93-051f7105161f', 41, 31, 34, 29], // Vardagsrum
+    ['3ac6c467-bccc-4c84-a853-d948b8db2bc8', 76, 31, 24, 29], // TV-belysning
+  ]},
+  over: { h: 60, rooms: [
+    ['cc806e65-03fb-4905-a2f7-181d8574ea51', 0, 0, 55, 36],   // Sovrum
+    ['56422ee9-3796-4615-b693-3204c9f92da0', 56, 0, 44, 36],  // Gästrum öv
+    ['5e76b15d-5eb1-4548-b95c-66692d032c1f', 0, 37, 55, 23],  // Woman cave
+  ]},
+  garage: { h: 60, rooms: [
+    ['d535a88b-a510-463a-b1fd-314e82fe057a', 0, 0, 100, 18],  // LED COB Fönster
+    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', 0, 19, 30, 41],  // Rambelysning sidor
+    ['23c81e00-2382-4497-8b94-5ac39c78f2fd', 31, 19, 69, 41], // Rambelysning över/under
+  ]},
+  ute: { h: 60, rooms: [
+    ['1b14ef1d-740f-4ab7-8149-4cdb24da448d', 0, 0, 100, 16],  // Fasad framsida
+    ['f66feb44-7690-4c6a-87e9-5f352c25349a', 0, 17, 49, 43],  // Entréstolpe front
+    ['9213fb7d-ef86-4bed-88c4-f059845cc1e8', 50, 17, 50, 43], // Entréstolpe uppfart
+  ]},
+};
+const WIDE = () => matchMedia('(min-width:900px) and (orientation:landscape)').matches;
+const curPage = () => PAGES.find(p => p.key === currentPage);
 
 // ---- UI ----
 const $ = s => document.querySelector(s);
 const statusEl = $('#status');
-function status(msg, err){ statusEl.textContent = msg || ''; statusEl.classList.toggle('err', !!err); }
+function status(msg, err){
+  statusEl.textContent = msg || ''; statusEl.classList.toggle('err', !!err);
+  const c = $('#conn'); c.classList.toggle('err', !!err);
+  $('#connTxt').textContent = err ? 'Ingen kontakt' : DEMO ? 'Demoläge' : (msg || 'Ansluten');
+}
 const state = {};
+const pad = n => String(n).padStart(2, '0');
 
 function greet(){
-  const h = new Date().getHours();
+  const now = new Date(), h = now.getHours();
   const g = h < 5 ? 'God natt' : h < 10 ? 'God morgon' : h < 17 ? 'God dag' : h < 22 ? 'God kväll' : 'God natt';
-  const d = new Date().toLocaleDateString('sv-SE', { weekday:'long', day:'numeric', month:'long' });
-  $('#hello').textContent = g + ' · ' + d;
+  $('#hello').textContent = g + ' · ' + now.toLocaleDateString('sv-SE', { weekday:'long', day:'numeric', month:'long' });
+  $('#clock').textContent = pad(h) + ':' + pad(now.getMinutes());
+  $('#date').textContent = now.toLocaleDateString('sv-SE', { weekday:'short', day:'numeric', month:'short' }).replace(/\./g,'').toUpperCase();
 }
 function renderHero(){
-  const page = PAGES.find(p => p.key === currentPage);
-  const a = page.sw ? ['plug','På'] : ['bulb','Tända'];
-  const b = page.sw ? ['bolt','Dammen'] : ['sun','Snittljus'];
-  $('#hero').innerHTML = [a,b].map((x,i) => `<div class="gauge" id="g${i}">${gaugeSvg(112,{ticks:true,w:1.6})}<div class="in">${I(ICONS[x[0]],18)}<div class="val">–</div></div><div class="lbl">${x[1]}</div></div>`).join('');
+  const page = curPage();
+  const a = page.sw ? ['Påslagna', 'brytare'] : ['Tända', 'zoner'];
+  const b = page.sw ? ['Dammen', 'effekt'] : ['Snittljus', 'tända'];
+  $('#stats').innerHTML = [a, b].map((x, i) => `<div class="card stat" id="g${i}"><div class="lab">${x[0]} / ${x[1]}</div><div class="val">–</div><div class="bar"><i></i></div></div>`).join('');
 }
+const setBar = (root, v) => { root.querySelector('.bar i').style.width = (Math.max(0, Math.min(1, v || 0)) * 100).toFixed(1) + '%'; };
+
 function renderTabs(){
   const nav = $('#tabs'); nav.innerHTML = '';
-  for (const p of PAGES){
+  PAGES.forEach((p, i) => {
     const b = document.createElement('button');
     b.className = 'tab' + (p.key === currentPage ? ' active' : '');
-    b.textContent = p.name;
+    if (p.key === currentPage) b.setAttribute('aria-current', 'page');
+    b.innerHTML = `<em>${pad(i + 1)}</em><span></span>`;
+    b.querySelector('span').textContent = p.name;
     b.onclick = () => showPage(p.key);
     nav.appendChild(b);
-  }
-  requestAnimationFrame(() => { const a = nav.querySelector('.tab.active'); if (!a) return;
+  });
+  requestAnimationFrame(() => { const a = nav.querySelector('.tab.active'); if (!a || WIDE()) return;
     if (a.offsetLeft + a.offsetWidth > nav.scrollLeft + nav.clientWidth - 18) nav.scrollLeft = a.offsetLeft + a.offsetWidth - nav.clientWidth + 18;
     else if (a.offsetLeft < nav.scrollLeft + 18) nav.scrollLeft = a.offsetLeft - 18; });
 }
 function showPage(key){
   currentPage = key; store.set('page', key);
-  renderTabs(); render(); refresh(); window.scrollTo(0,0);
+  renderTabs(); render(); refresh();
+  window.scrollTo(0, 0); const r = $('.right'); if (r) r.scrollTop = 0;
 }
 function render(){
   const floors = $('#floors'); floors.innerHTML = '';
   for (const k of Object.keys(state)) delete state[k];
-  const page = PAGES.find(p => p.key === currentPage);
+  const page = curPage();
   $('#title').textContent = page.name;
-  $('#heroBg').style.backgroundImage = `url(hero-${page.key}.jpg)`;
+  $('#eyebrow').textContent = 'Lampor / ' + page.name;
   $('.help').textContent = page.sw ? HELP_SW : HELP_LAMP;
-  $('#scenes').classList.toggle('hidden', !ZONE_OFF[page.key]);
+  const hasScenes = !!ZONE_OFF[page.key];
+  $('#scenes').classList.toggle('hidden', !hasScenes);
+  $('#sceneHead').classList.toggle('hidden', !hasScenes);
   renderScenes();
   renderHero();
-  if (page.empty && !page.sections.length){
-    const e = document.createElement('div'); e.className = 'empty'; e.textContent = page.empty; floors.appendChild(e);
-  }
   for (const f of page.sections){
     const h = document.createElement('div'); h.className = 'floor';
     h.innerHTML = `<h2></h2><span>${f.zones.length} ${page.sw ? 'brytare' : (f.zones.length === 1 ? 'zon' : 'zoner')}</span>`;
@@ -410,17 +502,14 @@ function render(){
       if (page.sw) z.sw = true;
       const el = document.createElement('div');
       el.className = 'zone' + (z.wide ? ' wide' : '') + (z.sw ? ' sw' : '');
-      const ic = I(ICONS[z.icon || (z.sw ? 'plug' : 'bulb')]);
+      const head = `<div class="head"><span class="tick"></span><div class="name"></div><div class="ico">${I(ICONS[z.icon || (z.sw ? 'plug' : 'bulb')])}</div></div>`;
       if (z.sw){
-        el.innerHTML = `<div class="head"><div class="ico">${ic}</div><div class="name"></div></div>
-          <div class="swrow"><div class="swstate"></div><div class="pill"><b>${I(ICONS.power,12)}</b><span>Av</span></div></div>`;
+        el.innerHTML = head + `<div class="swrow"><div class="swstate"></div><div class="pill"><b>${I(ICONS.power,12)}</b><span>Av</span></div></div>`;
       } else {
-        const temps = `<div class="tscale"><div class="tlab"><span>Kallt</span><span class="tval"></span><span>Varmt</span></div><div class="ttrack"><div class="knob"><i></i><i></i><i></i></div></div></div>`;
-        const colors = z.colors ? `<div class="colors">${COLORS.map(c=>`<div class="c" data-h="${c[1]}" aria-label="${c[0]}" style="background:${c[2]};color:${c[2]}"></div>`).join('')}</div>` : '';
-        const dial = `<div class="dial">${gaugeSvg(104,{ticks:true})}<div class="num"><div class="pct">–</div><div class="sub"></div></div></div>`;
-        el.innerHTML = z.wide
-          ? `<div class="head"><div class="ico">${ic}</div><div class="name"></div></div><div class="body">${dial}<div class="side">${temps}${colors}</div></div>`
-          : `<div class="head"><div class="ico">${ic}</div><div class="name"></div></div>${dial}${temps}${colors}`;
+        const read = `<div class="read"><div class="pct">–</div><div class="sub"></div></div><div class="bar"><i></i></div>`;
+        const temps = `<div class="tscale"><div class="tlab"><span>Kallt</span><span class="tval"></span><span>Varmt</span></div><div class="ttrack"><div class="knob"></div></div></div>`;
+        const colors = z.colors ? `<div class="colors">${COLORS.map(c => `<div class="c" data-h="${c[1]}" aria-label="${c[0]}" style="background:${c[2]}"></div>`).join('')}</div>` : '';
+        el.innerHTML = z.wide ? head + `<div class="body"><div>${read}</div><div>${temps}${colors}</div></div>` : head + read + temps + colors;
       }
       el.querySelector('.name').textContent = z.name;
       g.appendChild(el);
@@ -428,43 +517,66 @@ function render(){
       bindZone(z, el);
     }
   }
+  renderPlan();
   summary();
+}
+function renderPlan(){
+  const page = curPage(), p = PLAN[page.key];
+  $('#planCard').classList.toggle('hidden', !p);
+  if (!p) return;
+  $('#planTag').textContent = 'Planlösning / ' + page.name;
+  const el = $('#plan'); el.innerHTML = ''; el.style.aspectRatio = `100 / ${p.h}`;
+  for (const [id, x, y, w, h] of p.rooms){
+    const st = state[id]; if (!st) continue;
+    const b = document.createElement('button');
+    b.className = 'room' + (st.z.colors ? ' col' : '');
+    b.style.cssText = `left:${x}%;top:${(y / p.h * 100).toFixed(2)}%;width:${w}%;height:${(h / p.h * 100).toFixed(2)}%`;
+    b.innerHTML = '<b></b><span>–</span>';
+    b.querySelector('b').textContent = st.z.name;
+    b.onclick = () => { if (st.toggle) st.toggle(); flash(st); };
+    el.appendChild(b); st.planEl = b;
+  }
+}
+function flash(st){
+  if (WIDE()) st.el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  st.el.classList.add('flash'); setTimeout(() => st.el.classList.remove('flash'), 1200);
 }
 function summary(){
   const all = Object.values(state);
-  const page = PAGES.find(p => p.key === currentPage);
+  const page = curPage();
   const g0 = $('#g0'), g1 = $('#g1'); if (!g0) return;
   const on = all.filter(s => s.on && s.avail);
-  setGauge(g0, all.length ? on.length / all.length : 0);
-  g0.querySelector('.val').innerHTML = all.length ? `${on.length}<small>/${all.length}</small>` : '–';
+  setBar(g0, all.length ? on.length / all.length : 0);
+  g0.querySelector('.val').innerHTML = all.length ? `${on.length}<small>av ${all.length}</small>` : '–';
   if (page.sw){
     const p = state['c4aa13b5-96d7-4975-bd8d-c0c2c00ccaa2'];
     const w = p && typeof p.power === 'number' ? p.power : null;
-    setGauge(g1, w === null ? 0 : Math.min(1, w / 1000));
+    setBar(g1, w === null ? 0 : Math.min(1, w / 1000));
     g1.querySelector('.val').innerHTML = w === null ? '–' : `${Math.round(w)}<small>W</small>`;
   } else {
-    const avg = on.length ? on.reduce((a,s) => a + s.dim, 0) / on.length : 0;
-    setGauge(g1, avg);
-    g1.querySelector('.val').innerHTML = on.length ? `${Math.round(avg*100)}<small>%</small>` : '–';
+    const avg = on.length ? on.reduce((a, s) => a + s.dim, 0) / on.length : 0;
+    setBar(g1, avg);
+    g1.querySelector('.val').innerHTML = on.length ? `${Math.round(avg * 100)}<small>%</small>` : '–';
   }
-  document.documentElement.style.setProperty('--glow', page.sw ? .35 : (all.length ? Math.min(1, on.length / all.length * 1.4) : 0).toFixed(2));
+  const pr = PLAN[page.key];
+  if (pr){ const ids = pr.rooms.map(r => r[0]).filter(id => state[id]); $('#planLit').textContent = ids.filter(id => state[id].on && state[id].avail).length + ' av ' + ids.length + ' tända'; }
 }
 function renderScenes(){
   const sc = $('#scenes'); sc.innerHTML = '';
   for (const s of SCENES){
     const b = document.createElement('button');
     b.className = 'scene' + (s.primary ? ' off' : '');
-    b.innerHTML = `<div class="ic">${I(ICONS[s.icon], 21)}</div><span></span>`;
+    b.innerHTML = `${I(ICONS[s.icon], 20)}<span></span>`;
     b.querySelector('span').textContent = s.label;
     b.onclick = () => runScene(s, b);
     sc.appendChild(b);
   }
 }
 
-// svep för att byta sida
+// svep för att byta sida (bara telefon)
 (() => {
   let sx = 0, sy = 0, t0 = 0, skip = false;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; t0 = Date.now(); skip = !!e.target.closest('.tabs,.ttrack'); }, { passive: true });
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; t0 = Date.now(); skip = WIDE() || !!e.target.closest('.tabs,.ttrack,.plan'); }, { passive: true });
   document.addEventListener('touchend', e => {
     if (skip) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
@@ -480,17 +592,23 @@ const TEMPNAME = t => t === null ? '' : t <= 0.3 ? 'Kallvitt' : t >= 0.7 ? 'Varm
 const KELVIN = t => Math.round((6500 - t * 3800) / 100) * 100; // ungefärlig
 function paint(id){
   const s = state[id]; if (!s) return;
-  s.el.classList.toggle('on', s.on && s.avail);
+  const lit = s.on && s.avail;
+  s.el.classList.toggle('on', lit);
+  if (s.planEl){
+    s.planEl.classList.toggle('on', lit);
+    s.planEl.style.setProperty('--a', (0.16 + 0.32 * s.dim).toFixed(2));
+    s.planEl.querySelector('span').textContent = !s.avail ? 'offline' : lit ? Math.round(s.dim * 100) + ' %' : 'av';
+    s.planEl.setAttribute('aria-label', s.z.name + (lit ? ', tänt ' + Math.round(s.dim * 100) + ' procent' : ', släckt'));
+  }
   if (s.z.sw){
     s.el.classList.toggle('offline', !s.avail);
     s.el.querySelector('.swstate').textContent = !s.avail ? 'Offline' : (typeof s.power === 'number') ? Math.round(s.power) + ' W' : (s.z.guard ? 'Skyddad' : '');
     s.el.querySelector('.pill span').textContent = !s.avail ? '–' : s.on ? 'På' : 'Av';
     summary(); return;
   }
-  const p = Math.round(s.dim*100);
-  s.el.style.setProperty('--zg', s.on ? (0.35 + 0.65*s.dim).toFixed(2) : 0);
-  s.el.querySelector('.pct').innerHTML = s.on ? `${p}<small>%</small>` : '<small>Av</small>';
-  setGauge(s.el.querySelector('.dial'), s.on ? s.dim : 0);
+  const p = Math.round(s.dim * 100);
+  s.el.querySelector('.pct').innerHTML = s.on ? `${p}<small>%</small>` : 'Av';
+  s.el.querySelector('.bar i').style.width = (s.on ? p : 0) + '%';
   const colorMode = s.mode === 'color';
   s.el.querySelector('.sub').textContent = s.dirText || (s.on ? (colorMode ? 'Färg' : TEMPNAME(s.temp)) : 'Släckt');
   const k = s.el.querySelector('.knob');
@@ -503,6 +621,7 @@ function paint(id){
 function bindZone(z, el){
   let timer = null, ramp = null, holding = false, startX = 0, startY = 0, moved = false;
   const s = () => state[z.id];
+  s().toggle = () => toggle();
   const isCtl = t => t.closest && t.closest('.tscale,.c');
   el.addEventListener('pointerdown', e => {
     if (isCtl(e.target)) return;
@@ -677,11 +796,10 @@ $('#saveBtn').onclick = async () => {
 $('#cancelBtn').onclick = () => { cfg.key = store.get('apiKey') || ''; showApp(); };
 $('#settingsBtn').onclick = () => showSetup(false);
 
-// gemensam gradient för alla mätare
-document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E07A2E"/><stop offset="1" stop-color="#FFD7A6"/></linearGradient></defs></svg>');
-greet(); setInterval(greet, 60000);
-renderTabs(); renderScenes(); render();
+greet(); setInterval(greet, 30000);
+renderTabs(); render();
 if (cfg.key || DEMO) showApp(); else showSetup(true);
+if (DEMO) status('');
 setInterval(refresh, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 if (!DEMO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
