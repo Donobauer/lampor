@@ -60,15 +60,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 /* planlösning */
 .tagrow{display:flex;justify-content:space-between;gap:10px;font:600 9px var(--disp);letter-spacing:1.5px;color:#c2d2ae;text-transform:uppercase;margin-bottom:10px}
-.plan{position:relative;width:100%;border-radius:4px;background-color:#0d140d;
+.plan{position:relative;width:100%;max-width:calc(50vh * var(--ar,1.6));margin:0 auto;border-radius:4px;background-color:#0d140d;
   background-image:repeating-linear-gradient(0deg,rgba(96,118,83,.13) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,rgba(96,118,83,.13) 0 1px,transparent 1px 16px)}
 .room{position:absolute;border-radius:4px;border:1px solid var(--line);background:#111911;color:var(--mut);padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transition:background .3s,border-color .3s}
-.room b{font:600 11px/1.15 var(--disp);letter-spacing:.3px;hyphens:auto;overflow-wrap:anywhere}
+.room b{font:600 11px/1.15 var(--disp);letter-spacing:.3px;hyphens:auto;overflow-wrap:normal}
 .room span{font:600 10px var(--disp);letter-spacing:.5px}
 .room.on{border-color:var(--gold);color:#f4efdf;background:rgba(211,184,119,var(--a,.3))}
 .room.on span{color:#f1e6c4}
 .room.col.on{border-color:var(--blue);background:rgba(138,174,176,var(--a,.3))}
 .room:active{transform:scale(.97)}
+.room.inert{background:transparent;border-style:dashed;border-color:#2c3a29;color:#6f7d66;pointer-events:none}
+.room.inert b{font-weight:500}
+.room.vert{padding:7px 4px;align-items:center}
+.room.vert b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.room.vert span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--mut)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:0}
 .planfoot{font-size:10px;color:var(--mut);margin-top:6px;opacity:.8}
@@ -177,7 +182,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .left{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
   .right{overflow:auto;padding-right:4px;min-height:0}
   .plancard{padding:16px}
-  .room b{font-size:13px}.room span{font-size:12px}
+  .plan{max-width:calc(50vh * var(--ar,1.6))}
+  .room b{font-size:12px}.room span{font-size:11px}
   .stat .val{font-size:36px}
   .scene{height:64px;font-size:12px;flex-direction:row;gap:10px}
   .help{display:none}
@@ -418,32 +424,42 @@ async function api(method, path, body){
 }
 const setCap = (id, cap, value) => api('PUT', `/manager/devices/device/${id}/capability/${cap}`, { value });
 
-// ---- Planlösning (schematisk tills den riktiga ritningen finns) ----
-// [zon-id, x, y, bredd, höjd] i enheter där planen är 100 bred och h hög.
+// ---- Planlösning ----
+// Bottenvåning och övervåning från ritningen i "planritning huset" (skissmått, inte exakta).
+// [zon-id eller null, etikett, x, y, bredd, höjd] i ritningens enheter; null = rum utan styrd belysning.
 const PLAN = {
-  botten: { h: 60, rooms: [
-    ['a0686c67-4a06-4723-82cc-dbb49a73f01b', 0, 0, 40, 30],   // Kök
-    ['e8b967eb-ced9-4ab0-bf51-b4fd94446935', 41, 0, 22, 30],  // Middagsbord
-    ['9d9dd3c5-d4b1-43d0-a636-49b1a50a0c5c', 64, 0, 36, 30],  // Ginhörnan
-    ['7c602ef4-7ea0-4d0e-bde2-7e18dabb4389', 0, 31, 22, 29],  // Entré
-    ['01f58209-c810-4bb4-979d-8699f250ef4f', 23, 31, 17, 29], // Gästrum bv
-    ['82351d3e-ff80-4ac3-bf93-051f7105161f', 41, 31, 34, 29], // Vardagsrum
-    ['3ac6c467-bccc-4c84-a853-d948b8db2bc8', 76, 31, 24, 29], // TV-belysning
+  botten: { w: 360, h: 584, rooms: [
+    ['e8b967eb-ced9-4ab0-bf51-b4fd94446935', '', 0, 0, 200, 132],      // Middagsbord
+    ['9d9dd3c5-d4b1-43d0-a636-49b1a50a0c5c', '', 200, 0, 160, 132],    // Ginhörnan
+    ['a0686c67-4a06-4723-82cc-dbb49a73f01b', '', 0, 132, 148, 160],    // Kök
+    ['82351d3e-ff80-4ac3-bf93-051f7105161f', '', 148, 132, 52, 160],   // Vardagsrum (passagen vid kaminen)
+    ['3ac6c467-bccc-4c84-a853-d948b8db2bc8', '', 200, 132, 160, 160],  // TV-hörna
+    ['01f58209-c810-4bb4-979d-8699f250ef4f', '', 0, 292, 132, 120],    // Gästrum bv
+    ['7c602ef4-7ea0-4d0e-bde2-7e18dabb4389', '', 132, 292, 76, 204],   // Entré
+    [null, 'Trapp', 208, 292, 152, 44],
+    [null, 'Badrum', 0, 412, 132, 84],
+    [null, 'Teknikrum', 0, 496, 104, 88],
+    [null, 'Tvättstuga', 104, 496, 104, 88],
   ]},
-  over: { h: 60, rooms: [
-    ['cc806e65-03fb-4905-a2f7-181d8574ea51', 0, 0, 55, 36],   // Sovrum
-    ['56422ee9-3796-4615-b693-3204c9f92da0', 56, 0, 44, 36],  // Gästrum öv
-    ['5e76b15d-5eb1-4548-b95c-66692d032c1f', 0, 37, 55, 23],  // Woman cave
+  over: { w: 360, h: 496, rooms: [
+    ['cc806e65-03fb-4905-a2f7-181d8574ea51', '', 0, 0, 360, 144],      // Sovrum
+    ['56422ee9-3796-4615-b693-3204c9f92da0', '', 0, 144, 152, 148],    // Gästrum öv
+    ['5e76b15d-5eb1-4548-b95c-66692d032c1f', '', 0, 292, 152, 204],    // Woman cave
+    [null, 'Hall', 152, 144, 56, 192],
+    [null, 'Badrum', 208, 144, 152, 148],
+    [null, 'Trapp', 208, 292, 152, 44],
+    [null, 'Garderob', 152, 336, 56, 160],
   ]},
-  garage: { h: 60, rooms: [
-    ['d535a88b-a510-463a-b1fd-314e82fe057a', 0, 0, 100, 18],  // LED COB Fönster
-    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', 0, 19, 30, 41],  // Rambelysning sidor
-    ['23c81e00-2382-4497-8b94-5ac39c78f2fd', 31, 19, 69, 41], // Rambelysning över/under
+  // garage och ute: fortfarande schematiska
+  garage: { w: 100, h: 60, rooms: [
+    ['d535a88b-a510-463a-b1fd-314e82fe057a', '', 0, 0, 100, 18],
+    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', '', 0, 19, 30, 41],
+    ['23c81e00-2382-4497-8b94-5ac39c78f2fd', '', 31, 19, 69, 41],
   ]},
-  ute: { h: 60, rooms: [
-    ['1b14ef1d-740f-4ab7-8149-4cdb24da448d', 0, 0, 100, 16],  // Fasad framsida
-    ['f66feb44-7690-4c6a-87e9-5f352c25349a', 0, 17, 49, 43],  // Entréstolpe front
-    ['9213fb7d-ef86-4bed-88c4-f059845cc1e8', 50, 17, 50, 43], // Entréstolpe uppfart
+  ute: { w: 100, h: 60, rooms: [
+    ['1b14ef1d-740f-4ab7-8149-4cdb24da448d', '', 0, 0, 100, 16],
+    ['f66feb44-7690-4c6a-87e9-5f352c25349a', '', 0, 17, 49, 43],
+    ['9213fb7d-ef86-4bed-88c4-f059845cc1e8', '', 50, 17, 50, 43],
   ]},
 };
 const WIDE = () => matchMedia('(min-width:900px) and (orientation:landscape)').matches;
@@ -539,16 +555,20 @@ function renderPlan(){
   $('#planCard').classList.toggle('hidden', !p);
   if (!p) return;
   $('#planTag').textContent = 'Planlösning / ' + page.name;
-  const el = $('#plan'); el.innerHTML = ''; el.style.aspectRatio = `100 / ${p.h}`;
-  for (const [id, x, y, w, h] of p.rooms){
-    const st = state[id]; if (!st) continue;
-    const b = document.createElement('button');
-    b.className = 'room' + (st.z.colors ? ' col' : '');
-    b.style.cssText = `left:${x}%;top:${(y / p.h * 100).toFixed(2)}%;width:${w}%;height:${(h / p.h * 100).toFixed(2)}%`;
-    b.innerHTML = '<b></b><span>–</span>';
-    b.querySelector('b').textContent = st.z.name;
-    b.onclick = () => { if (st.toggle) st.toggle(); flash(st); };
-    el.appendChild(b); st.planEl = b;
+  const el = $('#plan'); el.innerHTML = '';
+  el.style.aspectRatio = `${p.w} / ${p.h}`;
+  el.style.setProperty('--ar', p.w / p.h);
+  const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+  for (const [id, label, x, y, w, h] of p.rooms){
+    const st = id ? state[id] : null;
+    if (id && !st) continue;
+    const b = document.createElement(st ? 'button' : 'div');
+    b.className = 'room' + (st && st.z.colors ? ' col' : '') + (st ? '' : ' inert') + (w * 1.6 < h && w / p.w < 0.2 ? ' vert' : '');
+    b.style.cssText = `left:${pct(x, p.w)};top:${pct(y, p.h)};width:${pct(w, p.w)};height:${pct(h, p.h)}`;
+    b.innerHTML = '<b></b>' + (st ? '<span>–</span>' : '');
+    b.querySelector('b').textContent = st ? st.z.name : label;
+    if (st){ b.onclick = () => { if (st.toggle) st.toggle(); flash(st); }; st.planEl = b; }
+    el.appendChild(b);
   }
 }
 function flash(st){
