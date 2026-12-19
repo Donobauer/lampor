@@ -72,6 +72,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .room:active{transform:scale(.97)}
 .room.inert{background:transparent;border-style:dashed;border-color:#2c3a29;color:#6f7d66;pointer-events:none}
 .room.inert b{font-weight:500}
+.room.post{border-style:solid;border-color:#6f7d66;background:#2c3a29;padding:0}
 .room.vert{padding:7px 4px;align-items:center}
 .room.vert b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .room.vert span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
@@ -451,16 +452,30 @@ const PLAN = {
     [null, 'Trapp', 208, 292, 152, 44],
     [null, 'Garderob', 152, 336, 56, 160],
   ]},
-  // garage och ute: fortfarande schematiska
-  garage: { w: 100, h: 60, rooms: [
-    ['d535a88b-a510-463a-b1fd-314e82fe057a', '', 0, 0, 100, 18],
-    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', '', 0, 19, 30, 41],
-    ['23c81e00-2382-4497-8b94-5ac39c78f2fd', '', 31, 19, 69, 41],
+  // Garage: ca 7 × 6,7 m (skiss, inte exakt). TV med rambelysning på bakväggen (överst),
+  // fönstret med LED COB på högra väggen, porten mot uppfarten (nederst).
+  // Rambelysning sidor ritas två gånger (en list på var sida om TV:n) men är en och samma zon.
+  garage: { w: 350, h: 335, rooms: [
+    [null, 'Garage', 0, 0, 350, 335],
+    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', 'Ram sidor', 30, 14, 40, 160],   // vänster list
+    ['0f25ab18-deb7-4407-80a0-1ecedc51a86d', 'Ram sidor', 280, 14, 40, 160],  // höger list
+    ['23c81e00-2382-4497-8b94-5ac39c78f2fd', 'Ram över/under', 76, 14, 198, 160],
+    ['d535a88b-a510-463a-b1fd-314e82fe057a', 'Fönster', 296, 186, 46, 124],
+    [null, 'TV 98″', 92, 44, 166, 76],
+    [null, '', 342, 196, 8, 104, 'post'],                               // fönster
+    [null, 'Port', 70, 305, 210, 30],
   ]},
-  ute: { w: 100, h: 60, rooms: [
-    ['1b14ef1d-740f-4ab7-8149-4cdb24da448d', '', 0, 0, 100, 16],
-    ['f66feb44-7690-4c6a-87e9-5f352c25349a', '', 0, 17, 49, 43],
-    ['9213fb7d-ef86-4bed-88c4-f059845cc1e8', '', 50, 17, 50, 43],
+  // Ute: huset till vänster, garaget till höger, uppfarten ner mot vägen.
+  // Två stolpar vid uppfartens slut; varje stolpe har en lampa mot vägen och en mot uppfarten.
+  ute: { w: 480, h: 400, rooms: [
+    [null, 'Garage', 320, 40, 150, 130],
+    [null, 'Uppfart', 320, 170, 150, 80],
+    [null, 'Väg', 0, 344, 286, 56],
+    ['1b14ef1d-740f-4ab7-8149-4cdb24da448d', '', 0, 20, 300, 150],     // Fasad framsida
+    ['9213fb7d-ef86-4bed-88c4-f059845cc1e8', 'Stolpar mot uppfart', 320, 252, 150, 70],
+    ['f66feb44-7690-4c6a-87e9-5f352c25349a', 'Stolpar mot vägen', 290, 344, 190, 56],
+    [null, '', 306, 324, 14, 14, 'post'],                               // stolpe vänster
+    [null, '', 466, 324, 14, 14, 'post'],                               // stolpe höger
   ]},
 };
 const WIDE = () => matchMedia('(min-width:900px) and (orientation:landscape)').matches;
@@ -557,18 +572,19 @@ function renderPlan(){
   if (!p) return;
   $('#planTag').textContent = 'Planlösning / ' + page.name;
   const el = $('#plan'); el.innerHTML = '';
+  for (const s of Object.values(state)) s.planEls = [];
   el.style.aspectRatio = `${p.w} / ${p.h}`;
   el.style.setProperty('--ar', p.w / p.h);
   const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
-  for (const [id, label, x, y, w, h] of p.rooms){
+  for (const [id, label, x, y, w, h, cls] of p.rooms){
     const st = id ? state[id] : null;
     if (id && !st) continue;
     const b = document.createElement(st ? 'button' : 'div');
-    b.className = 'room' + (st && st.z.colors ? ' col' : '') + (st ? '' : ' inert') + (w * 1.6 < h && w / p.w < 0.2 ? ' vert' : '');
+    b.className = 'room' + (st && st.z.colors ? ' col' : '') + (st ? '' : ' inert') + (w * 1.6 < h && w / p.w < 0.2 ? ' vert' : '') + (cls ? ' ' + cls : '');
     b.style.cssText = `left:${pct(x, p.w)};top:${pct(y, p.h)};width:${pct(w, p.w)};height:${pct(h, p.h)}`;
     b.innerHTML = '<b></b>' + (st ? '<span>–</span>' : '');
-    b.querySelector('b').textContent = st ? st.z.name : label;
-    if (st){ b.onclick = () => { if (st.toggle) st.toggle(); flash(st); }; st.planEl = b; }
+    b.querySelector('b').textContent = st ? (label || st.z.name) : label;
+    if (st){ b.onclick = () => { if (st.toggle) st.toggle(); flash(st); }; (st.planEls = st.planEls || []).push(b); }
     el.appendChild(b);
   }
 }
@@ -630,11 +646,11 @@ function paint(id){
   const s = state[id]; if (!s) return;
   const lit = s.on && s.avail;
   s.el.classList.toggle('on', lit);
-  if (s.planEl){
-    s.planEl.classList.toggle('on', lit);
-    s.planEl.style.setProperty('--a', (0.16 + 0.32 * s.dim).toFixed(2));
-    s.planEl.querySelector('span').textContent = !s.avail ? 'offline' : lit ? Math.round(s.dim * 100) + ' %' : 'av';
-    s.planEl.setAttribute('aria-label', s.z.name + (lit ? ', tänt ' + Math.round(s.dim * 100) + ' procent' : ', släckt'));
+  for (const pe of (s.planEls || [])){
+    pe.classList.toggle('on', lit);
+    pe.style.setProperty('--a', (0.16 + 0.32 * s.dim).toFixed(2));
+    pe.querySelector('span').textContent = !s.avail ? 'offline' : lit ? Math.round(s.dim * 100) + ' %' : 'av';
+    pe.setAttribute('aria-label', s.z.name + (lit ? ', tänt ' + Math.round(s.dim * 100) + ' procent' : ', släckt'));
   }
   if (s.z.sw){
     s.el.classList.toggle('offline', !s.avail);
